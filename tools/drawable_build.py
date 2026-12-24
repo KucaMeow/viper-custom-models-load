@@ -16,18 +16,17 @@ import base64
 import json
 import os
 import struct
-import subprocess
 from dataclasses import dataclass
 
 import numpy as np
 
+import gamedata
 from rpf9_pack import PackError, asset_id
 from texture_build import Texture
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEMPLATE_NAME = "masksnovelty_fr1_050_fc_un_full"
-TEMPLATE = os.path.join(HERE, "data", "template_ped_standard.sys.bin")
-SIXNG = os.path.join(HERE, "..", "external", "SixNG", "target", "release", "sixng.exe")
+TEMPLATE = "template_ped_standard.sys.bin"      # its first page, made by make_data.py
 
 PED_STANDARD = 0x7574B09B
 PED_STANDARD_CLOTH = 0x84AF5C61         # the same shader for vertices that follow simulated cloth ("secmo"); same slots and constants
@@ -188,23 +187,11 @@ def joaat(s: str) -> int:
 
 
 def load_template() -> bytes:
-    """System page of the template mask; extracted once from the local install."""
-    if not os.path.exists(TEMPLATE):
-        game = os.environ.get("SIXNG_GAME")
-        if not game:
-            raise PackError("template missing: set SIXNG_GAME to your game folder once to extract it")
-        work = os.path.join(HERE, "_work", "template_extract")
-        base = [SIXNG]
-        common = ["--game", game, "--work", work, "--quiet"]
-        subprocess.run(base + ["index", "packs.rpf"] + common, check=True, capture_output=True)
-        subprocess.run(base + ["extract", "packs.rpf", "--name", f"^{TEMPLATE_NAME}$", "--raw", "--out", work] + common,
-                       check=True, capture_output=True)
-        idx = json.load(open(os.path.join(work, "index", "packs.json"), encoding="utf-8"))
-        e = next(e for e in idx["entries"] if e.get("name") == TEMPLATE_NAME)
-        raw = next(os.path.join(d, f) for d, _, fs in os.walk(os.path.join(work, "raw")) for f in fs if f.endswith(".rsc"))
-        open(TEMPLATE, "wb").write(open(raw, "rb").read()[:e["streams"][0][2]])
-    s = open(TEMPLATE, "rb").read()
-    return s
+    """System page of the template mask."""
+    path = gamedata.path(TEMPLATE)
+    if not os.path.exists(path):
+        raise PackError(f"no {path}: make_data.py makes it from your copy of the game")
+    return open(path, "rb").read()
 
 
 # ------------------------------------------------------------------ mesh streams

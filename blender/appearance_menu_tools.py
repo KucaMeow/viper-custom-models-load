@@ -4,7 +4,7 @@
 bl_info = {
     "name": "Appearance Menu Tools",
     "author": "KucaMeow",
-    "version": (0, 6, 0),
+    "version": (0, 7, 0),
     "blender": (4, 1, 0),
     "location": "3D View > Sidebar > Appearance Menu",
     "description": "Makes own wardrobe items for Appearance Menu, worn on any character of the game",
@@ -215,7 +215,7 @@ def run_sixng(context, args, seconds=180):
     env = dict(os.environ)
     if game:
         env["SIXNG_GAME"] = game
-    env.setdefault("SIXNG_WORK", os.path.join(work_folder(context), "sixng"))
+    env.setdefault("SIXNG_WORK", sixng_work(context))
 
     def run(words, limit):
         try:
@@ -240,11 +240,28 @@ def run_sixng(context, args, seconds=180):
     return answer
 
 
-def work_folder(context):
+def models_folder(context):
     p = prefs(context)
-    path = bpy.path.abspath(p.work) if p and p.work else os.path.join(os.path.expanduser("~"), "AppearanceMenuModels")
+    return bpy.path.abspath(p.work) if p and p.work else os.path.join(os.path.expanduser("~"), "AppearanceMenuModels")
+
+
+def work_folder(context):
+    path = models_folder(context)
     os.makedirs(path, exist_ok=True)
     return path
+
+
+def sixng_work(context):
+    """Where SixNG keeps its indexes of the game."""
+    return os.path.join(models_folder(context), "sixng")
+
+
+def data_folder(context):
+    """Where the tables made from this copy of the game are. Not in the add-on: a new version of it would take them away."""
+    return os.path.join(models_folder(context), "data")
+
+
+draw_data = None            # gamedata_ui.py puts its part of the panel here
 
 
 def extract(context, entry, textures=True):
@@ -546,6 +563,8 @@ def draw_setup(layout, context):
     col.operator("am.setup_check", icon="FILE_REFRESH")
     if not sixng_path(context):
         col.operator("wm.url_open", text="Get SixNG", icon="URL").url = SIXNG_PAGE
+    if draw_data and not wrong:
+        draw_data(layout, context)
 
 
 class AM_Preferences(bpy.types.AddonPreferences):

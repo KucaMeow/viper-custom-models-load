@@ -319,7 +319,10 @@ def detach(obj):
 
 def book():
     if book.rigs is None:
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "packer", "data", "rigs.zip")
+        packs.packer()
+        import gamedata
+
+        path = gamedata.path("rigs.zip")
         if not os.path.isfile(path):
             raise RuntimeError("The add-on's game data has no movement programs")
         book.rigs = rig_module().RigBook.of_file(path)
@@ -735,6 +738,7 @@ def register():
     for c in CLASSES:
         bpy.utils.register_class(c)
     bpy.types.Scene.am_garments = bpy.props.PointerProperty(type=AM_Garments)
+    packs.forget_tables.also = lambda: setattr(book, "rigs", None)
 
 
 def unregister():

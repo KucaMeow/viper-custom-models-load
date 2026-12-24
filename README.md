@@ -87,16 +87,11 @@ The add-on makes models ready for the game. It has a tab of its own in the sideb
 
 | Panel | What it is for |
 |---|---|
-| **Game and SixNG** | where your game and SixNG are, and a button that checks both |
+| **Game and SixNG** | where your game and SixNG are, a button that checks both, and one that makes the data *Own items* needs |
 | **Own items** | the whole way from a model to a pack: choose who wears it, fit the model, hide the body under it, set up cloth, dirt and fur, write the pack |
 | **Garment of the game** | takes a garment of the game as a start, or gives its movement and folds to your model |
 | **Movement** | plays walking, running and other movements, to look for holes before you start the game |
 | **Change a piece of the game** | the older way: Appearance Menu shows your model in place of an existing piece (its `custom_models` folder) |
-
-> [!IMPORTANT]
-> **The downloadable add-on can't make packs yet.** *Own items* needs data made from the game. That data can't be shared, and the part that makes it
-> from your own copy isn't finished, so the panel says "The add-on's game data is missing".
-> *Change a piece of the game* works. Details: [tools/README.md](tools/README.md#data).
 
 ### Install the add-on
 
@@ -109,11 +104,13 @@ The add-on makes models ready for the game. It has a tab of its own in the sideb
    - **sixng.exe**: the program, or the folder it is in;
    - **Game folder**: the folder with `packs.rpf` and the game's other `.rpf` files;
    - **Models folder**: where models from the game are put. Can stay empty.
-6. Press **Check**. It should say "Works: SixNG sees … archives". The first search or load after that takes longer, as SixNG reads the game once.
+6. Press **Check**. It should say "Works: SixNG sees … archives". 7. Press **Make the data**. *Own items* needs it: tables of the game's kinds of clothes, of their movement and of what they hide, made from your own copy
+   of the game. It is needed once and takes about 5 minutes; Blender stays free meanwhile. If you stop it, it goes on from there the next time.
+   The tables stay on your computer, in the models folder: they come from the game, so don't share them.
 
 ### In short: a new item
 
-This is the *Own items* panel from top to bottom; it needs the data mentioned above.
+This is the *Own items* panel from top to bottom.
 
 1. Load who will wear it: **Jason**, **Lucia** or another character.
 2. Import your model, or start from a garment of the game.
@@ -154,6 +151,8 @@ The illustrated guide explains every button of the add-on, with a quick start an
 | A pack is **not loaded** | Open Room for packs: it says why. Make room or merge packs |
 | The game doesn't start with a pack | Set `load_packs = false`, or take packs out one by one, to find the one at fault |
 | An item is gone from a save | Its pack isn't loaded. Put the pack back |
+| The add-on says **Needs game data** | Press Make the data in the panel Game and SixNG |
+| **Another version of the game?** while making the data | The add-on knows where things are in one version of the game, and yours is a different one |
 | The add-on says **sixng.exe isn't there** or **No packs.rpf in the game folder** | Correct the path in the panel Game and SixNG |
 
 Something else? Open an [issue](https://github.com/KucaMeow/viper-custom-models-load/issues) and add `viper_custom_packs_loader.log` from the game's `mods` folder.

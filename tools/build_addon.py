@@ -3,7 +3,7 @@
 
     build_addon.py            blender/build/appearance_menu_tools/ and .zip, WITH data made from the
                               game (tools/data) and this computer's paths: for this computer only, never share it
-    build_addon.py --public   without that data; the pack panel then says what is missing
+    build_addon.py --public   without that data; the add-on then makes it from the user's own copy of the game
 """
 from __future__ import annotations
 import argparse
@@ -15,18 +15,20 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 BLENDER = os.path.join(HERE, "..", "blender")
 NAME = "appearance_menu_tools"
-# Only what pack_model needs to write and check a pack.
+# What pack_model needs to write and check a pack, and make_data to make its tables.
 PACKER = ("pack_model.py", "glb_model.py", "images.py", "texture_build.py", "ttpf_build.py", "drawable_build.py", "cloth_build.py", "net_build.py", "groom_build.py", "rpf9_pack.py", "rpf9_flat.py",
+          "gamedata.py", "make_data.py", "build_kinds.py", "build_rigs.py",
           "pso_build.py", "pso_read.py", "rig_play.py", "gfx10_swizzle.py", "pso_schemas.json")
-DATA = ("kinds.json", "garments.json", "volumes.json", "rigs.zip", "template_ped_standard.sys.bin", "sectionb.bin", "sectionb.json")
+DATA = ("kinds.json", "garments.json", "volumes.json", "rigs.zip", "template_ped_standard.sys.bin")
 
 START = '''# SPDX-License-Identifier: GPL-3.0-or-later
 """Blender add-on for Appearance Menu: main.py changes models of the game, packs.py makes own items,
-garments.py starts them from garments of the game and moves them, extras.py gives them fur and cloth of their own."""
+garments.py starts them from garments of the game and moves them, extras.py gives them fur and cloth of their own,
+gamedata_ui.py makes the tables they need from the user's copy of the game."""
 
 {info}
 
-from . import extras, garments, main, packs
+from . import extras, gamedata_ui, garments, main, packs
 
 
 def register():
@@ -34,9 +36,11 @@ def register():
     extras.register()
     packs.register()
     garments.register()
+    gamedata_ui.register()
 
 
 def unregister():
+    gamedata_ui.unregister()
     garments.unregister()
     packs.unregister()
     extras.unregister()
@@ -52,7 +56,7 @@ def main() -> None:
     info = source[source.index("bl_info = {"):]
     info = info[:info.index("\n}") + 2]             # Blender reads it from the text of __init__.py
     files = {"__init__.py": START.format(info=info).encode(), "main.py": source.encode()}
-    for name, path in (("packs.py", "am_packs.py"), ("garments.py", "am_garments.py"), ("extras.py", "am_extras.py"), ("pieces.json", "pieces.json"), ("people.json", "people.json")):
+    for name, path in (("packs.py", "am_packs.py"), ("garments.py", "am_garments.py"), ("extras.py", "am_extras.py"), ("gamedata_ui.py", "am_gamedata.py"), ("pieces.json", "pieces.json"), ("people.json", "people.json")):
         p = os.path.join(BLENDER, path)
         if os.path.exists(p):
             files[name] = open(p, "rb").read()

@@ -43,18 +43,26 @@ Build with `python tools/build_addon.py`. The normal build holds game data and l
 **Movement** plays a clip of the game on the character with the garment's own programs, so folds and holes can be looked at before the game.
 **Cloth and dirt** (in "Own items"): "Simulated cloth" uses the cloth of the game's garment the model takes its movement from; mark selected vertices
 as Cloth or Hard, or paint it. "Dirt and liquids": as the game's items of the kind do, yes, or no; parts can stay clean.
-Simulated cloth is not shown in the preview. Needs `data/garments.json` (`build_kinds.py`) and `data/rigs.zip` (`build_rigs.py`), both made from your copy of the game.
+Simulated cloth is not shown in the preview. Needs `data/garments.json`  and `data/rigs.zip`, see [Data](#data).
 
 ## Data
-The packer needs seven files in `tools/data/`. They are made from the game, so they are not here and must never be shared or committed.
+The packer needs five files in `tools/data/`. They are made from your own copy of the game, so they are not here and must never be shared or committed.
+[SixNG](https://github.com/holdmysocks/SixNG) is all it takes, about 5 minutes the first time:
 
-| File | How to get it |
+```sh
+python tools/make_data.py --game "<game folder>" --sixng "<sixng.exe>"
+```
+
+| File | What it is |
 |---|---|
-| `kinds.json`, `garments.json` | `build_kinds.py`; needs [SixNG](https://github.com/holdmysocks/SixNG) and [vicerpf](https://github.com/0x000NULL/vicerpf) built in `external/` |
-| `rigs.zip` | `build_rigs.py`; needs SixNG |
-| `template_ped_standard.sys.bin`, `sectionb.bin`, `sectionb.json`, `volumes.json` | **no script yet** |
+| `kinds.json` | every kind of clothes for men and women: where it is worn, what it hides, what it goes with |
+| `garments.json` | the same for every garment, and which cloths it has |
+| `volumes.json` | the shapes that keep cloth out of the head and body, by kind |
+| `rigs.zip` | the programs that move garments and bodies |
+| `template_ped_standard.sys.bin` | the first page of a simple mask, which every model starts from |
 
-So for now a fresh copy of this repository can't make packs. A button in the add-on that makes all seven is planned.
+The add-on does the same with its button **Make the data** and keeps the files in its models folder. A few places in the game's archives are of one
+version of the game; if they don't fit, the tool says so.
 
 ## Result: two files, keep them together
 | File | Holds |
@@ -86,7 +94,7 @@ Passing all checks means independent readers agree with us; only the game proves
 | `rpf9_flat.py` | archive writer: resources and plain files (`python tools/rpf9_flat.py` = self-test) |
 | `pso_read.py`, `rpf9_pack.py` | readers used by the checks; name hashes |
 | `images.py` | reads and resizes pictures |
-| `build_kinds.py` | makes `data/kinds.json` (515 kinds) from your copy of the game; run once per game version |
+| `make_data.py` | makes everything in `data/` from your copy of the game, with `build_kinds.py` and `build_rigs.py`; `gamedata.py` knows where it is |
 | `build_addon.py` | puts the Blender add-on and this packer together; `--public` leaves out the game data |
 | `build_rigs.py` | makes `data/rigs.zip`: the programs that move garment bones; run once per game version |
 | `rig_play.py` | runs those programs for the preview in Blender (GPL, after SixNG) |

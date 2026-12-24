@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """build_kinds -- table of the wardrobe's kinds of items, for men and for women, from the game's own files.
 
-    build_kinds.py            (needs SIXNG_GAME, external/vicerpf and external/SixNG; writes data/kinds.json)
+A step of make_data.py; writes kinds.json, garments.json and volumes.json.
 
 An item's data says where it is worn, what it hides and what it goes with. For every kind (T-shirt,
 jeans, watch, hat ...) this finds the game's item that is most like all others of its kind, and
@@ -14,7 +14,6 @@ import json
 import os
 import re
 import struct
-import subprocess
 import sys
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -24,16 +23,13 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import cloth_build  # noqa: E402
+import gamedata  # noqa: E402
 import drawable_build as db  # noqa: E402
 import pso_read  # noqa: E402
 from rpf9_pack import PackError, asset_id  # noqa: E402
 
-OUT = os.path.join(HERE, "data", "kinds.json")
-GARMENTS = os.path.join(HERE, "data", "garments.json")  # every garment by the name of its model, for models made from one
-WORK = os.path.join(HERE, "_work", "kinds")
-VICERPF = os.path.join(HERE, "..", "external", "vicerpf", "target", "release", "vicerpf.exe")
-SIXNG = os.path.join(HERE, "..", "external", "SixNG", "target", "release", "sixng.exe")
-CLOTH_MAP = "packs@113b56010"               # which garment has which cloths; the place is of the version the table is made with
+WORK = os.path.join(HERE, "_work", "kinds")            # make_data.py chooses another
+CLOTH_MAP = "packs.rpf@113b56010"             # which garment has which cloths; the place is of the version the table is made with
 KITS, REGISTRY = 0x8DCB4CF5, 0x1EDEE47E     # root structures of the two kinds of file
 WORN_BY = 0x3A57A0FC                        # item tag: the bodies an item is for
 STYLE_TAG = 0xA9473AB4                      # item tag: novelty mask, dust mask, crew neck ...
@@ -43,6 +39,8 @@ BODIES = {                                  # body -> the tag's value; first let
 }
 # Tried in the game with our own models; the rest is as good as the game's items, but not tried.
 PROVEN = {"masksnovelty_m": 0xB93F835C}         # key of the item
+# These have laces, chains or fur that SixNG doesn't list, which can't be told from volumes.
+NO_VOLUMES = re.compile(r"^(cs_[a-z]+_)?(braceletchain|shoessneakers|jacketfur|jacketblouson)_|^hatbucket_fr1_007_")
 # Not something to wear: parts of the ped itself that need other shaders, shop dummies, helpers.
 SKIP = re.compile(r"^(mannequin|head$|hand$|feet$|eyes$|eyecap|teethmodular|legacy|sc[a-z]*hidden|tagname$|u$|s\d+$)")
 
@@ -64,22 +62,37 @@ class Game(pso_read.Psin):
 
 
 def extract() -> None:
-    game = os.environ.get("SIXNG_GAME")
-    if not game:
-        raise PackError("set SIXNG_GAME to your game folder")
-    if not glob.glob(os.path.join(WORK, "**", "metapeds_*.zmt"), recursive=True):
-        for pattern in ("*character_kits_streamed.zmt", "*models/metapeds_*.zmt"):
-            subprocess.run([VICERPF, "extract", "-r", "-o", WORK, "-p", pattern, os.path.join(game, "packs.rpf")], check=True, capture_output=True)
-    names = os.path.join(WORK, "names.json")
-    if not os.path.exists(names):
-        out = subprocess.run([SIXNG, "list", "packs", "--rtype", "dr", "--limit", "100000", "--quiet"], check=True, capture_output=True, cwd=os.path.join(HERE, "..")).stdout
-        found = sorted({e["name"] for e in json.loads(out)["entries"] if e.get("name")})
-        json.dump(found, open(names, "w"))
+    """The game's catalogue and registries of clothes: files with one of the two root structures."""
+    if os.path.exists(os.path.join(WORK, "files.json")):
+        return
+    gamedata.sixng("extract", "packs", "--kind", "pso", "--raw", "--tex", "none", "-o", os.path.join(WORK, "pso"))
+    files = {"kits": [], "registries": []}
+    for f in sorted(glob.glob(os.path.join(WORK, "pso", "raw", "packs", "*.pso"))):
+        head = open(f, "rb").read(4096)
+        o = 8
+        types = set()
+        while head[o + 8:o + 16] == b"\xAA" * 8:
+            types.add(struct.unpack_from("<I", head, o)[0])
+            o += 16
+        if head[:4] == b"PSIN" and KITS in types:
+            files["kits"].append(f)
+        elif head[:4] == b"PSIN" and REGISTRY in types:
+            files["registries"].append(f)
+    if not files["kits"] or not files["registries"]:
+        raise PackError("the game's catalogue of clothes isn't where this tool looks for it: another version of the game?")
+    files["kits"].sort(key=os.path.getsize, reverse=True)       # the main catalogue is the biggest by far
+    found = gamedata.sixng("list", "packs", "--rtype", "dr", "--limit", "100000")["entries"]
+    json.dump(sorted({e["name"] for e in found if e.get("name")}), open(os.path.join(WORK, "names.json"), "w"))
+    json.dump(files, open(os.path.join(WORK, "files.json"), "w"))
+
+
+def found_files(which: str) -> list[str]:
+    return json.load(open(os.path.join(WORK, "files.json")))[which]
 
 
 def items() -> list[dict]:
     """Every item of the main catalogue that has a model of its own; the first state with one."""
-    p = Game(glob.glob(os.path.join(WORK, "**", "character_kits_streamed.zmt"), recursive=True)[0], KITS)
+    p = Game(found_files("kits")[0], KITS)
     out = []
     for g in range(2):
         for i in p.array(p.root + 48 * g + 8, 88):
@@ -99,7 +112,7 @@ def items() -> list[dict]:
 
 def model_tags() -> dict[int, dict[int, list[int]]]:
     out = {}
-    for f in glob.glob(os.path.join(WORK, "**", "metapeds_*.zmt"), recursive=True):
+    for f in found_files("registries"):
         p = Game(f, REGISTRY)
         out.update({k: p.tag_map(v) for k, v in p.hash_map(p.root, 64).items()})
     return out
@@ -120,17 +133,14 @@ def typical(group: list[dict]) -> dict:
     return group[min(close, key=lambda n: (group[n]["states"], -score[n], group[n]["key"]))]
 
 
-def sixng(*args: str) -> bytes:
-    return subprocess.run([SIXNG, *args, "--quiet"], check=True, capture_output=True, cwd=os.path.join(HERE, "..")).stdout
-
-
 def shared_bones() -> dict[int, str]:
     """Bones every grown ped has: those two very different characters have in common."""
     both = []
     for who in ("player_story000_00", "player_story000_01"):
         f = os.path.join(WORK, who + ".glb")
         if not os.path.exists(f):
-            sixng("outfit", who, "--parts", "head_[mf]r1_[a-z]+_000_m$", "-o", f)
+            # --cloth has SixNG find which garment has which cloths as well (cloth_links.json).
+            gamedata.sixng("outfit", who, "--parts", "head_[mf]r1_[a-z]+_000_m$", "--cloth", "-o", f)
         b = open(f, "rb").read()
         g = json.loads(b[20:20 + struct.unpack_from("<I", b, 12)[0]])
         both.append({g["nodes"][j]["name"] for s in g["skins"] for j in s["joints"]})
@@ -182,9 +192,9 @@ def add_models(kinds: dict, bones: dict[int, str]) -> int:
     parts = [p for p in ([n for n in names if n not in there][i::4] for i in range(4)) if p]
     if parts:
         with ThreadPoolExecutor(4) as pool:
-            list(pool.map(lambda i: sixng("extract", "packs", "--name", f"^({'|'.join(parts[i])})$", "--rtype", "dr", "--raw", "--tex", "none",
+            list(pool.map(lambda i: gamedata.sixng("extract", "packs", "--name", f"^({'|'.join(parts[i])})$", "--rtype", "dr", "--raw", "--tex", "none",
                                           "--limit", "2000", "-o", os.path.join(WORK, f"models{i}")), range(len(parts))))
-    index = json.load(open(os.path.join(HERE, "..", "work", "index", "packs.json"), encoding="utf-8"))["entries"]
+    index = json.load(open(os.path.join(gamedata.work, "index", "packs.json"), encoding="utf-8"))["entries"]
     entries = {}
     for e in index:
         if e.get("name") in names:
@@ -203,16 +213,43 @@ def add_models(kinds: dict, bones: dict[int, str]) -> int:
     return bad
 
 
+def cloth_map() -> dict[int, tuple[list[int], list[int]]]:
+    """Garment -> ids of its cloths, and of its fur and collision volumes."""
+    page = lambda: glob.glob(os.path.join(WORK, "cloth_map", "raw", "packs", "*.rsc"))
+    if not page():
+        gamedata.sixng("extract", "packs", "--id", CLOTH_MAP, "--raw", "--tex", "none", "-o", os.path.join(WORK, "cloth_map"))
+    if not page():
+        raise PackError("the game's map of cloths isn't where this tool looks for it: another version of the game?")
+    return cloth_build.read_map(open(page()[0], "rb").read())
+
+
+def volumes(garments: dict) -> dict[str, list[int]]:
+    """Kind -> the shapes that keep cloth out of the body, of its garment with the most of them.
+
+    A garment's row lists its fur first and its volumes last. SixNG knows the fur of hair and beards, and how many
+    of a row's ids are none; what it doesn't know has none, but for NO_VOLUMES."""
+    links = os.path.join(gamedata.work, "index", "hair_links.json")
+    if not os.path.exists(links):       # made on the way when SixNG is asked for the fur of anything
+        gamedata.sixng("extract", "packs", "--name", f"^{db.TEMPLATE_NAME}$", "--rtype", "dr", "--hair", "--tex", "none", "--lod", "0", "-o", os.path.join(WORK, "hair"))
+    known = json.load(open(links, encoding="utf-8"))
+    if not known.get("exact"):
+        raise PackError("SixNG can't read which garment has which fur in this copy of the game")
+    fur, rows, out = known["links"], cloth_map(), {}
+    for name, g in sorted(garments.items()):
+        rest = rows.get(asset_id(name), ([], []))[1]
+        about = fur.get(f"{asset_id(name):016x}")
+        if about:
+            rest = rest[len(rest) - about[0]["missing"]:]
+        elif NO_VOLUMES.match(name):
+            continue
+        if len(rest) > len(out.get(g["kind"], [])):
+            out[g["kind"]] = rest
+    return out
+
+
 def cloths() -> dict[str, dict]:
     """Garment -> its cloths: file ids for a pack, and places in packs.rpf for reading them."""
-    links = os.path.join(WORK, "cloth", "cloth", "packs", "garment_cloth.json")
-    if not os.path.exists(links):
-        sixng("cloth", "packs", "-o", os.path.join(WORK, "cloth"))
-    page = glob.glob(os.path.join(WORK, "cloth_map", "raw", "packs", "*.rsc"))
-    if not page:
-        sixng("extract", "packs", "--id", CLOTH_MAP, "--raw", "--tex", "none", "-o", os.path.join(WORK, "cloth_map"))
-        page = glob.glob(os.path.join(WORK, "cloth_map", "raw", "packs", "*.rsc"))
-    rows, out, odd = cloth_build.read_map(open(page[0], "rb").read()), {}, 0
+    links, rows, out, odd = os.path.join(gamedata.work, "index", "cloth_links.json"), cloth_map(), {}, 0
     for name, g in json.load(open(links, encoding="utf-8"))["by_garment"].items():
         ids, rest = rows.get(asset_id(name), ([], []))
         at = g.get("cloth_offs", [])
@@ -225,7 +262,7 @@ def cloths() -> dict[str, dict]:
     return out
 
 
-def write_garments(groups: dict, kinds: dict, keys: set[int]) -> int:
+def write_garments(groups: dict, kinds: dict, keys: set[int]) -> dict:
     out = {}
     for (word, body), group in groups.items():
         for i in sorted(group, key=lambda i: (not i["state"]["layers"], i["states"], i["key"])):
@@ -240,8 +277,8 @@ def write_garments(groups: dict, kinds: dict, keys: set[int]) -> int:
         k["soft"] = 0
     for g in out.values():
         kinds[g["kind"]]["soft"] += "cloth" in g        # how many of a kind have cloth
-    json.dump(out, open(GARMENTS, "w"), separators=(",", ":"), sort_keys=True)
-    return len(out)
+    json.dump(out, open(os.path.join(gamedata.folder, "garments.json"), "w"), separators=(",", ":"), sort_keys=True)
+    return out
 
 
 def main() -> None:
@@ -289,18 +326,16 @@ def main() -> None:
     named = {v for k in out.values() for t in (k["tags"], k["model_tags"], k["state"]["tags"]) for vs in t.values() for v in vs} & keys
     if named:
         raise PackError(f"tags name items of the game: {[f'{v:08X}' for v in named]}")
-    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    os.makedirs(gamedata.folder, exist_ok=True)
+    kinds_json = os.path.join(gamedata.folder, "kinds.json")
     bones = shared_bones()
     bad = add_models(out, bones)
-    print(f"{write_garments(groups, out, keys)} garments, {os.path.getsize(GARMENTS)} B")
-    json.dump({"bodies": BODIES, "bones": sorted(bones.values()), "kinds": out}, open(OUT, "w"), indent=0, sort_keys=True)
+    garments = write_garments(groups, out, keys)
+    shapes = volumes(garments)
+    json.dump(shapes, open(os.path.join(gamedata.folder, "volumes.json"), "w"), sort_keys=True)
+    print(f"{len(garments)} garments; {len(shapes)} kinds with collision volumes")
+    json.dump({"bodies": BODIES, "bones": sorted(bones.values()), "kinds": out}, open(kinds_json, "w"), indent=0, sort_keys=True)
     print(f"{len(bones)} bones; {sum(bool(k['bone']) for k in out.values())} kinds hang on one bone; {bad} without a readable model")
     print(f"{len(out)} kinds ({sum(k.endswith('_m') for k in out)} for men, {sum(k.endswith('_f') for k in out)} for women) "
-          f"from {sum(len(g) for g in groups.values())} items; {sum(k['masks'] for k in out.values())} kinds hide by masks; {unnamed} items without a known model name left out; {os.path.getsize(OUT)} B")
+          f"from {sum(len(g) for g in groups.values())} items; {sum(k['masks'] for k in out.values())} kinds hide by masks; {unnamed} items without a known model name left out; {os.path.getsize(kinds_json)} B")
 
-
-if __name__ == "__main__":
-    try:
-        main()
-    except PackError as e:
-        sys.exit(str(e))

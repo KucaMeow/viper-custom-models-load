@@ -52,6 +52,7 @@ from rpf9_flat import COL_JOAAT, LEAD, File, Resource, build_flat_archive  # noq
 from rpf9_pack import PackError, rows, asset_id  # noqa: E402
 import cloth_build  # noqa: E402
 import drawable_build as db  # noqa: E402
+import gamedata  # noqa: E402
 import glb_model  # noqa: E402
 import groom_build  # noqa: E402
 import images  # noqa: E402
@@ -60,15 +61,14 @@ import texture_build as tb  # noqa: E402
 import ttpf_build  # noqa: E402
 
 WORK = os.path.join(HERE, "_work", "pack_model")
-SIXNG = os.path.join(HERE, "..", "external", "SixNG", "target", "release", "sixng.exe")
-SECTIONB_JSON = os.path.join(HERE, "data", "sectionb.json")
-SECTIONB_BIN = os.path.join(HERE, "data", "sectionb.bin")
+SIXNG = gamedata.sixng_exe
+# What an archive says about itself, as (id, flag, bytes). The game refuses one without a signature (6). Ours is
+# empty: we can't sign, and the loader lets packs through. The game never asks for 5, and for 9 only with a flag we don't set.
+ABOUT = [(5, 0, bytes(24)), (6, 0, bytes(272)), (9, 1, bytes(16))]
 # speculartex2: green scales the gloss, blue sits at 127 on nearly every item. This is the constant
 # the game shares between several metal pieces (a 4x4 texture of 49, 147, 127).
 SPEC2_NEUTRAL = (49 / 255, 147 / 255, 127 / 255, 1.0)
 
-KINDS_JSON = os.path.join(HERE, "data", "kinds.json")      # made by build_kinds.py
-GARMENTS_JSON = os.path.join(HERE, "data", "garments.json")
 PED_STANDARD = 1                        # our models' shader, as the registry numbers them
 WORN_BY = 978821372                     # item tag: the bodies the item is for
 # An item names states in which it wants the other things that are worn; each takes the first one it has.
@@ -85,9 +85,10 @@ SPEC_KEY, SPEC2_KEY = 0x179EB44A, 0x4CF41EF4    # texture roles inside a Materia
 def kinds_table() -> dict:
     """{"kinds": {word_m or word_f: ...}, "bodies": ..., "bones": ...}"""
     if kinds_table.cache is None:
-        if not os.path.exists(KINDS_JSON):
-            raise PackError(f"no {KINDS_JSON}: make it from your copy of the game with build_kinds.py")
-        kinds_table.cache = json.load(open(KINDS_JSON))
+        path = gamedata.path("kinds.json")
+        if not os.path.exists(path):
+            raise PackError(f"no {path}: make_data.py makes it from your copy of the game")
+        kinds_table.cache = json.load(open(path))
     return kinds_table.cache
 
 
@@ -97,9 +98,10 @@ kinds_table.cache = None
 def garments_table() -> dict:
     """{name of a garment's model: {"kind", "slot", "category", "tags", "state", "model_tags"}}; build_kinds.py makes it."""
     if garments_table.cache is None:
-        if not os.path.exists(GARMENTS_JSON):
-            raise PackError(f"no {GARMENTS_JSON}: make it from your copy of the game with build_kinds.py")
-        garments_table.cache = json.load(open(GARMENTS_JSON))
+        path = gamedata.path("garments.json")
+        if not os.path.exists(path):
+            raise PackError(f"no {path}: make_data.py makes it from your copy of the game")
+        garments_table.cache = json.load(open(path))
     return garments_table.cache
 
 
@@ -108,7 +110,7 @@ garments_table.cache = None
 
 def volumes_of(kind: str) -> list[int]:
     """The game's shapes that keep cloth out of the head, as its garments of this kind name them; [] for most kinds."""
-    path = os.path.join(os.path.dirname(GARMENTS_JSON), "volumes.json")
+    path = gamedata.path("volumes.json")
     if not os.path.exists(path):
         return []
     with open(path) as f:
@@ -164,17 +166,6 @@ def run(cmd: list[str]) -> str:
     if r.returncode != 0:
         raise RuntimeError(f"cmd failed ({r.returncode}): {' '.join(cmd)}\n{r.stdout}\n{r.stderr}")
     return r.stdout
-
-
-def load_section_b() -> list[tuple[int, int, bytes]]:
-    meta = json.load(open(SECTIONB_JSON))
-    raw = open(SECTIONB_BIN, "rb").read()
-    out, off = [], 0
-    for (cid, cpad, sz) in meta["chunks"]:
-        out.append((cid, cpad, raw[off:off + sz]))
-        off += sz
-    assert off == len(raw), f"sectionb bytes {off} != file {len(raw)}"
-    return out
 
 
 def make_textures(base: str, m: "glb_model.Material", max_size: int) -> tuple[dict, dict]:
@@ -349,7 +340,7 @@ def pack_files(pack: str, items: list[Item]) -> tuple[bytes, dict[str, File]]:
             "drawable": model, "albedo": key["diffuse"], "normal": key["normal"], "material": material}]})
     # Both levels are the model itself for now. As in the game, they have no registry or cloth rows of their own.
     archive = build_flat_archive(
-        sorted((Resource(n, 4, *i.drawable) for i in items for n in (i.model_name, *i.lods)), key=lambda r: asset_id(r.name)), load_section_b())
+        sorted((Resource(n, 4, *i.drawable) for i in items for n in (i.model_name, *i.lods)), key=lambda r: asset_id(r.name)), ABOUT)
     names = [(f"{pack}:/{pack}_models.rpf", "RPF_FILE"),
              (f"{POOL_DEVICE}:/{pack}", "TILED_TEXTURE_FILE"),          # the loader adds .ttpf itself
              (f"{pack}:/{pack}_registry.zmt", "METAPED_ASSETS"),
@@ -374,11 +365,11 @@ def pack_files(pack: str, items: list[Item]) -> tuple[bytes, dict[str, File]]:
     if rows_of_cloth:
         files[f"{pack}_cloth.rpf"] = build_flat_archive(
             [Resource(f"{pack}_cloth_map", cloth_build.MAP_TYPE, cloth_build.build_map(rows_of_cloth),
-                      by_name32=True, version=cloth_build.MAP_VERSION)], load_section_b())
+                      by_name32=True, version=cloth_build.MAP_VERSION)], ABOUT)
     own = sorted((Resource(part_name(i.base, n), groom_build.GROOM_TYPE, *seg, version=groom_build.GROOM_VERSION)
                   for i in items for n, seg in i.parts.items()), key=lambda r: asset_id(r.name))
     if own:
-        files[f"{pack}_parts.rpf"] = build_flat_archive(own, load_section_b())
+        files[f"{pack}_parts.rpf"] = build_flat_archive(own, ABOUT)
     pool = ttpf_build.build([t for i in items for t in i.textures.values()])
     return pool, {n: File(n, d, plain=n == LIST) for n, d in files.items()}
 
@@ -471,7 +462,7 @@ def read_pack(path: str) -> list[Item]:
 def write_pack(path: str, items: list[Item]) -> None:
     """Writes both files whole beside the old ones, then swaps them in."""
     pool, files = pack_files(pack_name(path), items)
-    whole = build_flat_archive(sorted(files.values(), key=lambda f: file_id(f.path)), load_section_b())
+    whole = build_flat_archive(sorted(files.values(), key=lambda f: file_id(f.path)), ABOUT)
     out = {path: whole, path[:-4] + ".ttpf": pool}
     for p, data in out.items():
         with open(p + ".new", "wb") as f:

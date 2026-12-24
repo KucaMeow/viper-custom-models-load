@@ -58,10 +58,26 @@ def packer():
 
         images.decode = decode_picture
         packer.module = pack_model
+    import gamedata
+
+    folder = am.data_folder(bpy.context)
+    if gamedata.folder != folder:
+        gamedata.folder = folder
+        forget_tables()
     return packer.module
 
 
 packer.module = None
+
+
+def forget_tables():
+    """They are read again when they are needed."""
+    packer.module.kinds_table.cache = packer.module.garments_table.cache = None
+    if forget_tables.also:
+        forget_tables.also()
+
+
+forget_tables.also = None
 
 
 def decode_picture(data):
@@ -1040,9 +1056,9 @@ class AM_PT_items(bpy.types.Panel):
         col = self.layout.column()
         try:
             packer().kinds_table()
-        except Exception as e:
-            col.label(text="The add-on's game data is missing", icon="ERROR")
-            col.label(text=str(e)[:90])
+        except Exception:
+            col.label(text="Needs game data", icon="INFO")
+            col.label(text="See Game and SixNG")
             return
 
         col.label(text="1. Who will wear it")
