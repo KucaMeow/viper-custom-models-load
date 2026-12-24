@@ -4,7 +4,7 @@
 bl_info = {
     "name": "Appearance Menu Tools",
     "author": "KucaMeow",
-    "version": (0, 5, 0),
+    "version": (0, 6, 0),
     "blender": (4, 1, 0),
     "location": "3D View > Sidebar > Appearance Menu",
     "description": "Makes own wardrobe items for Appearance Menu, worn on any character of the game",
@@ -35,6 +35,7 @@ from mathutils import Matrix, Vector
 
 # The add-on's name: this file is a module of it, or all of it.
 ADDON = __package__ or __name__
+SIXNG_PAGE = "https://github.com/holdmysocks/SixNG"
 BASE = "am_base"
 BODY = "am_body"
 REGION = "am_region"
@@ -173,18 +174,47 @@ def local_paths():
         return {}
 
 
+def tidy(path):
+    """A path as people paste it: quotes, spaces and the last slash go."""
+    path = path.strip().strip('"').strip()
+    return os.path.normpath(bpy.path.abspath(path)) if path else ""
+
+
+def sixng_path(context):
+    """sixng.exe as it is set; the folder it is in will do too."""
+    p = prefs(context)
+    exe = tidy(p.sixng) if p else ""
+    exe = exe or os.environ.get("AM_SIXNG") or local_paths().get("sixng", "")
+    return os.path.join(exe, "sixng.exe") if exe and os.path.isdir(exe) else exe
+
+
+def game_folder(context):
+    """The game's folder as it is set; "" leaves it to SixNG."""
+    p = prefs(context)
+    return (tidy(p.game) if p else "") or os.environ.get("SIXNG_GAME") or local_paths().get("game", "")
+
+
+def setup_problem(context):
+    """What is wrong with the two paths, as far as a look at the disk tells; "" if nothing."""
+    exe, game = sixng_path(context), game_folder(context)
+    if not exe:
+        return "Choose sixng.exe"
+    if not os.path.isfile(exe):
+        return "sixng.exe isn't there"
+    if game and not os.path.isfile(os.path.join(game, "packs.rpf")):
+        return "No packs.rpf in the game folder"
+    return ""
+
+
 def run_sixng(context, args, seconds=180):
     """Runs SixNG and returns its JSON answer."""
-    p, here = prefs(context), local_paths()
-    exe = bpy.path.abspath(p.sixng) if p and p.sixng else os.environ.get("AM_SIXNG") or here.get("sixng", "")
+    exe, game = sixng_path(context), game_folder(context)
     if not os.path.isfile(exe):
-        raise RuntimeError("Set the path to sixng.exe in the add-on's preferences")
+        raise RuntimeError("Set the path to sixng.exe in the panel Game and SixNG")
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     env = dict(os.environ)
-    if p and p.game:
-        env["SIXNG_GAME"] = bpy.path.abspath(p.game).rstrip("\\/")
-    elif here.get("game"):
-        env.setdefault("SIXNG_GAME", here["game"])
+    if game:
+        env["SIXNG_GAME"] = game
     env.setdefault("SIXNG_WORK", os.path.join(work_folder(context), "sixng"))
 
     def run(words, limit):
@@ -494,17 +524,66 @@ class AM_Number(bpy.types.PropertyGroup):
     vector: FloatVectorProperty(name="Value", size=4)
 
 
+def paths_changed(self, context):
+    # Blender saves the preferences when it closes only if it knows of a change.
+    context.preferences.is_dirty = True
+    AM_OT_setup_check.answer = ""
+
+
+def draw_setup(layout, context):
+    """The paths, in the preferences and in the sidebar."""
+    p = prefs(context)
+    col = layout.column()
+    if p:
+        for name, title in (("sixng", "sixng.exe"), ("game", "Game folder"), ("work", "Models folder")):
+            col.label(text=title)
+            col.prop(p, name, text="")
+    wrong = setup_problem(context)
+    if wrong:
+        col.label(text=wrong, icon="ERROR")
+    elif AM_OT_setup_check.answer:
+        col.label(text=AM_OT_setup_check.answer, icon="CHECKMARK" if AM_OT_setup_check.fine else "ERROR")
+    col.operator("am.setup_check", icon="FILE_REFRESH")
+    if not sixng_path(context):
+        col.operator("wm.url_open", text="Get SixNG", icon="URL").url = SIXNG_PAGE
+
+
 class AM_Preferences(bpy.types.AddonPreferences):
     bl_idname = ADDON
 
-    sixng: StringProperty(name="sixng.exe", subtype="FILE_PATH", description="SixNG gets the models out of your copy of the game")
-    game: StringProperty(name="Game folder", subtype="DIR_PATH", description="Where the game's .rpf files are. Empty: the folder SixNG remembers")
-    work: StringProperty(name="Models folder", subtype="DIR_PATH", description="Where models from the game are put")
+    sixng: StringProperty(name="sixng.exe", subtype="FILE_PATH", update=paths_changed, description="SixNG gets the models out of your copy of the game")
+    game: StringProperty(name="Game folder", subtype="DIR_PATH", update=paths_changed, description="The folder with packs.rpf and the game's other .rpf files. Empty: the folder SixNG remembers")
+    work: StringProperty(name="Models folder", subtype="DIR_PATH", update=paths_changed, description="Where models from the game are put. Empty: AppearanceMenuModels in your user folder")
 
-    def draw(self, _context):
-        self.layout.prop(self, "sixng")
-        self.layout.prop(self, "game")
-        self.layout.prop(self, "work")
+    def draw(self, context):
+        draw_setup(self.layout, context)
+
+
+class AM_OT_setup_check(bpy.types.Operator):
+    """Starts SixNG and has it read the game's folder"""
+
+    bl_idname = "am.setup_check"
+    bl_label = "Check"
+
+    answer, fine = "", False
+
+    def execute(self, context):
+        cls = AM_OT_setup_check
+        cls.answer, cls.fine = setup_problem(context), False
+        if not cls.answer:
+            try:
+                r = run_sixng(context, ["info"], 60)
+                names = {os.path.basename(str(a.get("id", ""))) for a in r.get("archives", [])}
+                if not r.get("ok"):
+                    cls.answer = "Choose the game folder" if "no game folder" in str(r.get("error", "")) else "SixNG: " + str(r.get("error", ""))[:120]
+                elif "packs.rpf" not in names:
+                    cls.answer = "SixNG finds no packs.rpf in the game folder"
+                else:
+                    cls.answer, cls.fine = f"Works: SixNG sees {len(names)} archives", True
+            except (RuntimeError, OSError) as e:
+                cls.answer = str(e)[:160]
+        self.report({"INFO"} if cls.fine else {"ERROR"}, cls.answer)
+        return {"FINISHED"} if cls.fine else {"CANCELLED"}
 
 
 class AM_Settings(bpy.types.PropertyGroup):
@@ -1251,6 +1330,22 @@ class AM_OT_export(bpy.types.Operator):
 # --- Panel -----------------------------------------------------------------------------------
 
 
+class AM_PT_setup(bpy.types.Panel):
+    bl_label = "Game and SixNG"
+    # Before Own items, which has the same number and is registered later.
+    bl_order = 0
+    bl_space_type = "VIEW_3D"
+    bl_region_type = "UI"
+    bl_category = "Appearance Menu"
+
+    def draw_header(self, context):
+        if setup_problem(context):
+            self.layout.label(text="", icon="ERROR")
+
+    def draw(self, context):
+        draw_setup(self.layout, context)
+
+
 class AM_PT_panel(bpy.types.Panel):
     bl_label = "Change a piece of the game"
     bl_options = {"DEFAULT_CLOSED"}
@@ -1327,6 +1422,7 @@ class AM_PT_panel(bpy.types.Panel):
 CLASSES = (
     AM_Found,
     AM_Number,
+    AM_OT_setup_check,
     AM_Preferences,
     AM_Settings,
     AM_UL_found,
@@ -1345,11 +1441,14 @@ CLASSES = (
     AM_OT_bake,
     AM_OT_check,
     AM_OT_export,
+    AM_PT_setup,
     AM_PT_panel,
 )
 
 
 def register():
+    # Folded once the paths are there.
+    AM_PT_setup.bl_options = set() if setup_problem(bpy.context) else {"DEFAULT_CLOSED"}
     for c in CLASSES:
         bpy.utils.register_class(c)
     bpy.types.Scene.am_tools = PointerProperty(type=AM_Settings)

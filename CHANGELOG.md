@@ -9,3 +9,5 @@ First version. This was a part of Appearance Menu in development and is a mod of
 - A window about room for packs with cloth or fur: more room, or merging packs into one.
 - Tells other mods what is in the packs, see [docs/API.md](docs/API.md).
 - In all 13 languages of the game.
+- Blender add-on 0.6.0 (`blender_addon.zip`): the panel *Game and SixNG* has the paths to your game and to SixNG, and a button that checks them. The downloadable add-on can't make packs yet, see the README.
+- The add-on's illustrated guide in all 13 languages.
