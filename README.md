@@ -1,5 +1,7 @@
 # Custom packs loader
 
+<img src="docs/thumbnail.png" alt="Custom packs loader" width="720">
+
 **Your own clothes, hair and accessories as real items of the game.** A mod for the [VIper](https://viper-mods.com/) launcher,
 with a Blender add-on for making the items.
 
@@ -32,8 +34,9 @@ The loader dresses nobody by itself. **Appearance Menu** asks it what is there a
 
 ## Install the mod
 
-1. Download `viper_custom_packs_loader.dll` from [Releases](https://github.com/KucaMeow/viper-custom-models-load/releases).
-2. Put it where your other VIper mods are.
+1. Download `viper_custom_packs_loader.dll` and `viper_custom_packs_loader.ui.html` from
+   [Releases](https://github.com/KucaMeow/viper-custom-models-load/releases).
+2. Put both where your other VIper mods are. The second is the mod's page in the launcher.
 3. Start the game once. The mod makes the folder `mods/viper_custom_packs_loader/packs` in the game's folder.
 
 ## Install packs
@@ -74,7 +77,8 @@ The window also opens with the mod's own menu key and from Appearance Menu (Cust
 
 ## Settings
 
-`mods/viper_custom_packs_loader.toml`, section `[mod]`:
+On the mod's page in the launcher (**Installed mods**), which also shows your packs, what is in them, and whether your Appearance Menu
+works with them. Or by hand in `mods/viper_custom_packs_loader.toml`, section `[mod]`:
 
 | Setting | |
 |---|---|
@@ -104,7 +108,8 @@ The add-on makes models ready for the game. It has a tab of its own in the sideb
    - **sixng.exe**: the program, or the folder it is in;
    - **Game folder**: the folder with `packs.rpf` and the game's other `.rpf` files;
    - **Models folder**: where models from the game are put. Can stay empty.
-6. Press **Check**. It should say "Works: SixNG sees … archives". 7. Press **Make the data**. *Own items* needs it: tables of the game's kinds of clothes, of their movement and of what they hide, made from your own copy
+6. Press **Check**. It should say "Works: SixNG sees … archives".
+7. Press **Make the data**. *Own items* needs it: tables of the game's kinds of clothes, of their movement and of what they hide, made from your own copy
    of the game. It is needed once and takes about 5 minutes; Blender stays free meanwhile. If you stop it, it goes on from there the next time.
    The tables stay on your computer, in the models folder: they come from the game, so don't share them.
 

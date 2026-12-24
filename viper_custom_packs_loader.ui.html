@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Custom packs loader</title>
+<style>
+  :root {
+    --surface: rgba(255, 255, 255, 0.04);
+    --surface-hi: rgba(255, 255, 255, 0.07);
+    --border: rgba(255, 255, 255, 0.09);
+    --border-hi: rgba(255, 255, 255, 0.18);
+    --text: #f4f6fb;
+    --text-dim: #9aa4bf;
+    --text-muted: #687391;
+    --pink: #ff3e8a;
+    --amber: #ff9a44;
+    --cyan: #22d3ee;
+    --green: #34d399;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: transparent;
+    color: var(--text);
+    font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    line-height: 1.45;
+    padding: 2px;
+  }
+  .stack { display: flex; flex-direction: column; gap: 12px; }
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    margin-bottom: 8px;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 13px 14px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-dim);
+  }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    background: rgba(10, 12, 19, 0.85);
+    border: 1px solid var(--border-hi);
+    border-radius: 8px;
+    color: var(--text);
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  input:focus, select:focus { border-color: var(--pink); }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 2px;
+  }
+  .toggle-copy strong { display: block; font-size: 12.5px; font-weight: 600; }
+  .toggle-copy span { font-size: 11.5px; color: var(--text-dim); }
+  .switch { position: relative; display: inline-flex; align-items: center; cursor: pointer; }
+  .switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .track {
+    width: 38px; height: 21px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--border-hi);
+    position: relative;
+    transition: background 0.18s ease;
+  }
+  .thumb {
+    position: absolute; top: 2px; left: 2px;
+    width: 15px; height: 15px; border-radius: 50%;
+    background: #fff;
+    transition: transform 0.18s ease;
+  }
+  .switch input:checked + .track {
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+    border-color: transparent;
+  }
+  .switch input:checked + .track .thumb { transform: translateX(17px); }
+  details {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+  }
+  summary {
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-dim);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "+"; color: var(--cyan); font-size: 15px; }
+  details[open] summary::after { content: "−"; }
+  details[open] summary { margin-bottom: 10px; color: var(--text); }
+  .footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+  }
+  .status { font-size: 12px; color: var(--text-muted); }
+  .status.ok { color: var(--green); }
+  .actions { display: flex; gap: 8px; white-space: nowrap; }
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: opacity 0.15s ease, transform 0.1s ease;
+  }
+  button:active { transform: translateY(1px); }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--amber));
+    color: #fff;
+  }
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--border-hi);
+    color: var(--text-dim);
+  }
+  .btn-ghost:hover { color: var(--text); background: rgba(255, 255, 255, 0.1); }
+
+  .toggle-row + .toggle-row { margin-top: 10px; }
+  .list { max-height: 210px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; }
+  .list:empty { display: none; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 6px 9px; }
+  .item + .item { border-top: 1px solid var(--border); }
+  .item .name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .item .name small { display: block; color: var(--text-muted); font-family: ui-monospace, Consolas, monospace; }
+  .item select { width: auto; max-width: 130px; }
+  .item button, .row button { padding: 4px 10px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > input, .row > select { flex: 1; width: auto; min-width: 120px; }
+  .key-row { display: flex; gap: 6px; align-items: center; }
+  .key-row input { flex: 1; min-width: 0; }
+  .key-row button { padding: 5px 8px; font-size: 11px; white-space: nowrap; }
+  .key-row button.listening { border-color: var(--pink); color: var(--pink); background: rgba(255, 62, 138, 0.14); }
+  .badge { font-size: 11px; font-weight: 600; white-space: nowrap; color: var(--text-dim); }
+  .badge.ok { color: var(--green); }
+  .badge.bad { color: var(--amber); }
+  .list, select { color-scheme: dark; }
+  #packsNote { margin-top: 10px; }
+  .item.top { align-items: flex-start; }
+  .gap { margin-top: 10px; }
+  .status.bad { color: var(--pink); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="stack">
+    <div class="card">
+      <div class="section-title">Your packs</div>
+      <div id="packs" class="list"></div>
+      <div id="packsNote" class="status">Looking…</div>
+      <div class="row gap"><button type="button" class="btn-ghost" id="againBtn">Look again</button></div>
+    </div>
+    <div class="card">
+      <div class="section-title">Works with</div>
+      <div class="toggle-row">
+        <div class="toggle-copy"><strong>Appearance Menu</strong><span id="menuNote">Puts the items on: its page Custom models lists what is in your packs</span></div>
+        <span id="menuBadge" class="badge"></span>
+      </div>
+      <div class="toggle-row">
+        <div class="toggle-copy"><strong>Room for packs with cloth or fur</strong><span id="roomNote"></span></div>
+        <span id="roomBadge" class="badge"></span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="section-title">Settings</div>
+      <div class="toggle-row">
+        <div class="toggle-copy"><strong>Load packs</strong><span>Off: the game starts without them, to find out if a pack is at fault</span></div>
+        <label class="switch"><input id="load_packs" type="checkbox" aria-label="Load packs" /><span class="track"><span class="thumb"></span></span></label>
+      </div>
+      <div class="grid gap">
+        <div class="field">
+          <label for="language">Language of the mod's window</label>
+          <select id="language"></select>
+        </div>
+        <div class="field">
+          <label for="menu">Key for the window "Room for packs"</label>
+          <div class="key-row">
+            <input id="menu" type="text" class="mono" placeholder="chosen by VIper" />
+            <button type="button" class="btn-ghost" id="bindBtn">Bind</button>
+            <button type="button" class="btn-ghost" id="clearBtn">Clear</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <details>
+      <summary>How to add a pack</summary>
+      <div class="status">A pack is two files with the same name: .rpf (models and items) and .ttpf (textures). Unpack the .zip if there is one, and put both files in the game's folder, in <span class="mono">mods/viper_custom_packs_loader/packs</span>. Don't rename them. Then start the game again: packs are loaded only at its start. To remove a pack, close the game and take both files away.</div>
+      <div class="status gap">Own packs are made with the Blender add-on. It is in the mod's repository, with a guide in 13 languages: <span class="mono">github.com/KucaMeow/viper-custom-models-load</span></div>
+    </details>
+    <div class="footer">
+      <span id="status" class="status" role="status"></span>
+      <div class="actions">
+        <button type="button" class="btn-ghost" id="resetBtn">Reset settings</button>
+        <button type="button" class="btn-primary" id="saveBtn">Save</button>
+      </div>
+    </div>
+  </div>
+<script>
+  const IDLE = "Changes apply the next time you start the game";
+  const HOME = "viper_custom_packs_loader", USUAL_ROOM = 3, MOST_ROOM = 32, MAX_READ = 24;
+  const LANGUAGES = { auto: "As in the game", en: "English", fr: "Français", de: "Deutsch", it: "Italiano", es: "Español (España)", "es-mx": "Español (México)",
+    "pt-br": "Português (Brasil)", pl: "Polski", ru: "Русский", ko: "한국어", "zh-hans": "简体中文", "zh-hant": "繁體中文", ja: "日本語" };
+  const $ = (id) => document.getElementById(id);
+  let other = {}, looking = 0;
+
+  function put(id, text, cls, base) {
+    $(id).textContent = text;
+    $(id).className = (base || "status") + " " + (cls || "");
+  }
+  const status = (text, cls) => put("status", text, cls);
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  const count = (n, one) => n + " " + one + (n === 1 ? "" : "s");
+
+  // --- Packs --------------------------------------------------------------------------------
+  // The same list the mod reads (src/archive.rs): plain text right after the archive's table.
+  function readPack(b) {
+    if (b.length < 8 || String.fromCharCode(...b.subarray(0, 4)) !== "9FPR") throw new Error("Not an archive of this game");
+    const at = Math.ceil(new DataView(b.buffer, b.byteOffset).getUint32(4, true) / 4096) * 4096, end = b.indexOf(0, at);
+    const lines = new TextDecoder().decode(b.subarray(at, end < 0 ? at : end)).split("\n").map((l) => l.split("\t"));
+    const first = lines[0];
+    if (first[0] !== "viper-pack") throw new Error("Not a pack for this mod");
+    if (first[1] !== "1") throw new Error("Made for another version of the mod");
+    return { name: first[2], cloth: first[3] === "cloth", items: lines.filter((l) => l[0] === "item").map((l) => l[3].trim() || l[2]) };
+  }
+  function showPack(name, about, badge, cls) {
+    const r = el("div", "item top"), n = el("div", "name", name);
+    n.appendChild(el("small", "", about));
+    r.append(n, el("span", "badge " + cls, badge));
+    $("packs").appendChild(r);
+  }
+  async function look() {
+    const mine = ++looking, api = window.viperMod;
+    $("packs").replaceChildren();
+    put("packsNote", "Looking…");
+    if (typeof api.listFiles !== "function") {
+      put("packsNote", "This version of VIper can't show files here. Packs work all the same.");
+      put("roomNote", "Choose it in the game, in the window Room for packs", "", " ");
+      return;
+    }
+    let files = [];
+    try { files = await api.listFiles(HOME + "/packs"); } catch (_) { /* no folder yet */ }
+    const has = new Set(files.map((f) => f.toLowerCase()));
+    const packs = files.filter((f) => /\.rpf$/i.test(f));
+    const alone = files.filter((f) => /\.ttpf$/i.test(f) && !has.has(f.slice(0, -5).toLowerCase() + ".rpf"));
+    let cloth = 0, items = 0, bad = alone.length;
+    for (const f of packs) {
+      const name = f.slice(0, -4);
+      let about = "", badge = "", cls = "bad";
+      try {
+        const p = readPack(await api.readFile(HOME + "/packs/" + f));
+        items += p.items.length;
+        cloth += p.cloth ? 1 : 0;
+        about = p.items.slice(0, 6).join(", ") + (p.items.length > 6 ? " (+" + (p.items.length - 6) + ")" : "");
+        if (p.name !== name) badge = "Renamed: was " + p.name;
+        else { badge = count(p.items.length, "item") + (p.cloth ? ", cloth or fur" : ""); cls = "ok"; }
+      } catch (e) {
+        const large = /too large/i.test(e.message);
+        about = large ? "Larger than " + MAX_READ + " MB: its items are shown in the game" : e.message;
+        badge = large ? "Not looked into" : "Can't be used";
+        if (large) cls = "";
+      }
+      if (mine !== looking) return;
+      if (!has.has(name.toLowerCase() + ".ttpf")) { badge = "No " + name + ".ttpf"; cls = "bad"; }
+      if (cls === "bad") bad++;
+      showPack(name, about, badge, cls);
+    }
+    for (const f of alone) showPack(f.slice(0, -5), "Only the textures are here", "No " + f.slice(0, -5) + ".rpf", "bad");
+    if (!packs.length && !alone.length) put("packsNote", "No packs yet. See How to add a pack below.");
+    else put("packsNote", count(packs.length, "pack") + ", " + count(items, "item") + (bad ? ". Look at the marked ones" : ""), bad ? "bad" : "");
+
+    let room = USUAL_ROOM;
+    try {
+      const line = new TextDecoder().decode(await api.readFile(HOME + "/pack_slots.txt")).split(/\r?\n/).map((l) => l.trim()).find((l) => l.startsWith("packs"));
+      const n = parseInt((line || "").split("=")[1], 10);
+      if (n) room = Math.min(MOST_ROOM, Math.max(USUAL_ROOM, n));
+    } catch (_) { /* never chosen */ }
+    if (mine !== looking) return;
+    put("roomNote", room > USUAL_ROOM
+      ? "You chose room for " + room + ". It needs viper_pack_slots.dll (VODKA only); without it there is room for " + USUAL_ROOM
+      : "The game has room for " + USUAL_ROOM + ". More room, or merging packs into one: in the game, window Room for packs", "", " ");
+    put("roomBadge", cloth + " of " + room, cloth > room ? "bad" : "ok", "badge");
+  }
+  // A menu that can ask the loader has the loader's name in it.
+  async function lookForMenu() {
+    const api = window.viperMod;
+    if (typeof api.listFiles !== "function") return;
+    try {
+      const files = await api.listFiles("");
+      if (!files.some((f) => f.toLowerCase() === "viper_appearance_menu.dll")) {
+        const off = files.some((f) => f.toLowerCase() === "viper_appearance_menu.dll.disabled");
+        return put("menuBadge", off ? "Turned off" : "Not installed", "bad", "badge");
+      }
+      const b = await api.readFile("viper_appearance_menu.dll");
+      const works = new TextDecoder("latin1").decode(b).includes("viper_custom_packs_loader");
+      put("menuBadge", works ? "Installed" : "Too old", works ? "ok" : "bad", "badge");
+      if (!works) put("menuNote", "This version doesn't know the loader: update Appearance Menu to see your packs in it", "", " ");
+    } catch (_) { /* then nothing is said about it */ }
+  }
+
+  // --- Key ----------------------------------------------------------------------------------
+  function eventToChord(e) {
+    const c = e.code || "";
+    if (["ControlLeft","ControlRight","ShiftLeft","ShiftRight","AltLeft","AltRight","MetaLeft","MetaRight"].includes(c)) return null;
+    let key = "";
+    if (/^Key([A-Z])$/.test(c)) key = c.slice(3);
+    else if (/^Digit([0-9])$/.test(c)) key = c.slice(5);
+    else if (/^Numpad([0-9])$/.test(c)) key = c;
+    else if (/^F([1-9]|1[0-2])$/.test(c)) key = c;
+    else {
+      const map = {
+        NumpadAdd: "NumpadAdd", NumpadSubtract: "NumpadSubtract", NumpadMultiply: "NumpadMultiply",
+        NumpadDivide: "NumpadDivide", NumpadDecimal: "NumpadDecimal", NumpadEnter: "Enter",
+        ArrowUp: "Up", ArrowDown: "Down", ArrowLeft: "Left", ArrowRight: "Right",
+        PageUp: "PageUp", PageDown: "PageDown", Home: "Home", End: "End",
+        Insert: "Insert", Delete: "Delete", Space: "Space", Tab: "Tab", Backspace: "Backspace",
+        Minus: "Minus", Comma: "Comma", Period: "Period"
+      };
+      key = map[c] || "";
+    }
+    if (!key) return "ERR_UNSUPPORTED";
+    if (key === "F1") return "ERR_F1";
+    const parts = [];
+    if (e.ctrlKey) parts.push("Ctrl");
+    if (e.altKey) parts.push("Alt");
+    if (e.shiftKey) parts.push("Shift");
+    parts.push(key);
+    return parts.join("+");
+  }
+  let listening = false;
+  function stopListening() {
+    listening = false;
+    $("bindBtn").textContent = "Bind";
+    $("bindBtn").classList.remove("listening");
+  }
+  $("bindBtn").addEventListener("click", () => {
+    if (listening) { stopListening(); return status(IDLE); }
+    listening = true;
+    $("bindBtn").textContent = "Press key...";
+    $("bindBtn").classList.add("listening");
+    status("Press any key or combination (Esc cancels)");
+  });
+  $("clearBtn").addEventListener("click", () => {
+    stopListening();
+    $("menu").value = "none";
+    status("No key. Press Save to confirm");
+  });
+  window.addEventListener("keydown", (e) => {
+    if (!listening) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.code === "Escape") { stopListening(); return status("Cancelled"); }
+    const chord = eventToChord(e);
+    if (!chord) return;
+    if (chord === "ERR_F1") return status("The emulator uses F1; pick another key", "bad");
+    if (chord === "ERR_UNSUPPORTED") return status("VIper doesn't support this key", "bad");
+    $("menu").value = chord;
+    stopListening();
+    status("Press Save to apply " + chord, "ok");
+  }, true);
+
+  // --- Settings -----------------------------------------------------------------------------
+  function apply(keys, mod) {
+    $("load_packs").checked = !(mod.load_packs === false || mod.load_packs === "false");
+    const l = String(mod.language || "auto").toLowerCase();
+    $("language").value = LANGUAGES[l] ? l : "auto";
+    $("menu").value = keys.menu ?? "";
+  }
+  $("saveBtn").addEventListener("click", () => {
+    const keys = { ...(other.keys || {}) }, mod = { ...(other.mod || {}) }, key = $("menu").value.trim();
+    if (/(^|\+)\s*F1$/i.test(key)) return status("The emulator uses F1; pick another key", "bad");
+    if (key) keys.menu = key; else delete keys.menu;
+    mod.load_packs = $("load_packs").checked;
+    mod.language = $("language").value;
+    other = { ...other, keys, mod };
+    window.viperMod.saveParsed(other);
+    status("Saved", "ok");
+    setTimeout(() => status(IDLE), 2500);
+  });
+  $("resetBtn").addEventListener("click", () => {
+    apply({ menu: $("menu").value }, {});
+    status("Settings reset, the key is kept. Press Save to confirm");
+  });
+  $("againBtn").addEventListener("click", () => { look(); lookForMenu(); });
+
+  for (const l in LANGUAGES) {
+    const o = el("option", "", LANGUAGES[l]);
+    o.value = l;
+    $("language").appendChild(o);
+  }
+  apply({}, {});
+  status(IDLE);
+  look();
+  lookForMenu();
+  window.viperMod.onConfig((_raw, parsed) => {
+    other = parsed || {};
+    apply(other.keys || {}, other.mod || {});
+  });
+</script>
+</body>
+</html>

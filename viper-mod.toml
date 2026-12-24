@@ -5,3 +5,5 @@ name = "Custom packs loader"
 description = "Loads packs of custom clothes, hair and body parts the way the game loads its own, so that they work as real items: saves keep them, and they get wet, bloody and dirty. It dresses nobody by itself: use it with Appearance Menu, whose Custom models page lists what is in your packs. Packs are made with the Blender add-on from this mod's repository."
 license = "GPL-3.0-or-later"
 abi = 2
+ui = "viper_custom_packs_loader.ui.html"
+thumbnail = "docs/thumbnail.png"
