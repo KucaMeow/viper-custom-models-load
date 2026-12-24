@@ -1,0 +1,36 @@
+# Custom packs loader in French. English text, a tab, translation. See src/lang.rs.
+Packs merged: {done}	Packs fusionnés : {done}
+at next start	au prochain démarrage
+nothing to merge	rien à fusionner
+{} packs	packs : {}
+Merge into one pack	Fusionner en un seul pack
+Close	Fermer
+Merging didn't work: {why}.	La fusion a échoué : {why}.
+NOT LOADED: {}	NON CHARGÉS : {}
+WHY\nThe game keeps one place for each pack with cloth or fur, however many items are in it. It made {all} at its start: 5 are its own and 1 stays free, so {room} of your packs fit. One more would stop the game.	POURQUOI\nLe jeu garde une place pour chaque pack avec du tissu ou de la fourrure, quel que soit le nombre d'objets. Il en a créé {all} au démarrage : 5 sont à lui et 1 reste libre, donc {room} de vos packs tiennent. Un de plus ferait planter le jeu.
+WHY\nEach pack brings one file of textures, and the game stops when there are more than 255 of them, its own counted in. Merged packs share one file.	POURQUOI\nChaque pack apporte un fichier de textures, et le jeu plante au-delà de 255, les siens compris. Les packs fusionnés partagent un seul fichier.
+WHAT HELPS\nMake more room, or merge the packs into one, which takes one place. What you wear and your saves stay as they are.	QUE FAIRE\nFaites plus de place, ou fusionnez les packs en un seul, qui n'en prend qu'une. Ce que vous portez et vos sauvegardes ne changent pas.
+More room needs viper_pack_slots.dll in the mods folder beside vodka.exe. It isn't there. Merging works without it.	Pour plus de place, il faut viper_pack_slots.dll dans le dossier mods à côté de vodka.exe. Il n'y est pas. La fusion fonctionne sans.
+Saved: room for {} packs. Start the game again.	Enregistré : place pour {} packs. Relancez le jeu.
+When the game starts again, these become one pack: {}. The old files are kept in packs/merged_from.	Au prochain démarrage, ces packs n'en feront qu'un : {}. Les anciens fichiers restent dans packs/merged_from.
+The mod's folder can't be written to.	Impossible d'écrire dans le dossier du mod.
+its map of cloths can't be read	sa table de tissus est illisible
+a pack was renamed	un pack a été renommé
+an item is in two of the packs	un objet se trouve dans deux des packs
+no list of items	pas de liste d'objets
+the list of items isn't text	la liste d'objets n'est pas du texte
+a pack without models	un pack sans modèles
+a pack without its map of cloths	un pack sans sa table de tissus
+a pack without one of its tables	un pack sans l'une de ses tables
+no packs	aucun pack
+the new pack doesn't read back	le nouveau pack est illisible
+{file} isn't there	{file} est absent
+{file} can't be read	{file} est illisible
+the folder can't be written to	impossible d'écrire dans le dossier
+the new pack's files are gone	les fichiers du nouveau pack ont disparu
+the old packs couldn't be moved; it is tried again at the next start	les anciens packs n'ont pas pu être déplacés ; nouvel essai au prochain démarrage
+{file} can't be written	impossible d'écrire {file}
+fixed	fixe
+Room for packs	Place pour les packs
+Put a pack (its .rpf and .ttpf) in mods/viper_custom_packs_loader/packs and start the game again.	Placez un pack (ses fichiers .rpf et .ttpf) dans mods/viper_custom_packs_loader/packs et relancez le jeu.
+LOADED: {}	CHARGÉS : {}

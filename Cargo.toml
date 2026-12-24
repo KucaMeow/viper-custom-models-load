@@ -1,0 +1,30 @@
+[package]
+name = "viper_custom_packs_loader"
+description = "Custom packs loader: loads packs of own clothes, hair and body parts, and tells other mods what is in them."
+version = "0.1.0"
+edition = "2021"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace]
+
+[lib]
+name = "viper_custom_packs_loader"
+crate-type = ["cdylib"]
+
+[dependencies]
+viper = { git = "https://github.com/viper-community/viper", rev = "27f54c2bfbe8e086569435fc6481e9ea4bbe62a0" }
+viper-rt = { git = "https://github.com/viper-community/viper", rev = "27f54c2bfbe8e086569435fc6481e9ea4bbe62a0" }
+# Packs are compressed as zlib does it (merge.rs). MIT, Zlib or Apache-2.0.
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "s"
+lto = true
+codegen-units = 1
+debug = false
+strip = true

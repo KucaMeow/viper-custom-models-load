@@ -1,0 +1,36 @@
+# Custom packs loader in Spanish. English text, a tab, translation. See src/lang.rs.
+Packs merged: {done}	Paquetes unidos: {done}
+at next start	en el próximo inicio
+nothing to merge	nada que unir
+{} packs	paquetes: {}
+Merge into one pack	Unir en un solo paquete
+Close	Cerrar
+Merging didn't work: {why}.	No se pudieron unir: {why}.
+NOT LOADED: {}	SIN CARGAR: {}
+WHY\nThe game keeps one place for each pack with cloth or fur, however many items are in it. It made {all} at its start: 5 are its own and 1 stays free, so {room} of your packs fit. One more would stop the game.	POR QUÉ\nEl juego guarda un sitio por cada paquete con tela o pelo, tenga las prendas que tenga. Al iniciar creó {all}: 5 son suyos y 1 queda libre, así que caben {room} de tus paquetes. Uno más detendría el juego.
+WHY\nEach pack brings one file of textures, and the game stops when there are more than 255 of them, its own counted in. Merged packs share one file.	POR QUÉ\nCada paquete trae un archivo de texturas, y el juego se detiene si hay más de 255, contando los suyos. Los paquetes unidos comparten un archivo.
+WHAT HELPS\nMake more room, or merge the packs into one, which takes one place. What you wear and your saves stay as they are.	QUÉ AYUDA\nHaz más espacio, o une los paquetes en uno, que ocupa un solo sitio. Lo que llevas y tus partidas quedan como están.
+More room needs viper_pack_slots.dll in the mods folder beside vodka.exe. It isn't there. Merging works without it.	Para tener más espacio hace falta viper_pack_slots.dll en la carpeta mods junto a vodka.exe. No está ahí. Unir funciona sin él.
+Saved: room for {} packs. Start the game again.	Guardado: espacio para {} paquetes. Reinicia el juego.
+When the game starts again, these become one pack: {}. The old files are kept in packs/merged_from.	En el próximo inicio, estos serán un solo paquete: {}. Los archivos viejos quedan en packs/merged_from.
+The mod's folder can't be written to.	No se puede escribir en la carpeta del mod.
+its map of cloths can't be read	su mapa de telas no se puede leer
+a pack was renamed	se cambió el nombre de un paquete
+an item is in two of the packs	una prenda está en dos de los paquetes
+no list of items	no hay lista de prendas
+the list of items isn't text	la lista de prendas no es texto
+a pack without models	un paquete sin modelos
+a pack without its map of cloths	un paquete sin su mapa de telas
+a pack without one of its tables	un paquete sin una de sus tablas
+no packs	no hay paquetes
+the new pack doesn't read back	el paquete nuevo no se puede releer
+{file} isn't there	{file} no está
+{file} can't be read	{file} no se puede leer
+the folder can't be written to	no se puede escribir en la carpeta
+the new pack's files are gone	los archivos del paquete nuevo han desaparecido
+the old packs couldn't be moved; it is tried again at the next start	no se pudieron mover los paquetes viejos; se probará en el próximo inicio
+{file} can't be written	{file} no se puede escribir
+fixed	fijo
+Room for packs	Espacio para paquetes
+Put a pack (its .rpf and .ttpf) in mods/viper_custom_packs_loader/packs and start the game again.	Pon un paquete (sus archivos .rpf y .ttpf) en mods/viper_custom_packs_loader/packs y reinicia el juego.
+LOADED: {}	CARGADOS: {}

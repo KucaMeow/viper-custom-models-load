@@ -1,0 +1,36 @@
+# Custom packs loader in Korean. English text, a tab, translation. See src/lang.rs.
+Packs merged: {done}	팩을 합쳤습니다: {done}
+at next start	다음 실행 때
+nothing to merge	합칠 것 없음
+{} packs	팩: {}
+Merge into one pack	한 팩으로 합치기
+Close	닫기
+Merging didn't work: {why}.	합치지 못했습니다: {why}.
+NOT LOADED: {}	불러오지 못함: {}
+WHY\nThe game keeps one place for each pack with cloth or fur, however many items are in it. It made {all} at its start: 5 are its own and 1 stays free, so {room} of your packs fit. One more would stop the game.	이유\n게임은 천이나 털이 있는 팩마다 안에 든 항목 수와 상관없이 자리 하나를 둡니다. 시작할 때 {all}개를 만들었고, 5개는 게임 것이며 1개는 비워 두므로 사용자 팩은 {room}개까지 들어갑니다. 하나라도 더 많으면 게임이 멈춥니다.
+WHY\nEach pack brings one file of textures, and the game stops when there are more than 255 of them, its own counted in. Merged packs share one file.	이유\n팩마다 텍스처 파일이 하나씩 들어 있고, 게임 자체 파일까지 합쳐 255개를 넘으면 게임이 멈춥니다. 합친 팩은 파일 하나를 함께 씁니다.
+WHAT HELPS\nMake more room, or merge the packs into one, which takes one place. What you wear and your saves stay as they are.	해결 방법\n공간을 늘리거나 팩을 하나로 합치세요. 합친 팩은 자리 하나만 차지합니다. 착용한 것과 저장은 그대로입니다.
+More room needs viper_pack_slots.dll in the mods folder beside vodka.exe. It isn't there. Merging works without it.	공간을 늘리려면 vodka.exe 옆 mods 폴더에 viper_pack_slots.dll이 있어야 합니다. 지금은 없습니다. 합치기는 이것 없이도 됩니다.
+Saved: room for {} packs. Start the game again.	저장했습니다: 팩 {}개 공간. 게임을 다시 시작하세요.
+When the game starts again, these become one pack: {}. The old files are kept in packs/merged_from.	게임을 다시 시작하면 다음이 한 팩이 됩니다: {}. 이전 파일은 packs/merged_from에 남습니다.
+The mod's folder can't be written to.	모드 폴더에 쓸 수 없습니다.
+its map of cloths can't be read	천 맵을 읽을 수 없음
+a pack was renamed	팩 이름이 바뀜
+an item is in two of the packs	같은 항목이 두 팩에 있음
+no list of items	항목 목록이 없음
+the list of items isn't text	항목 목록이 텍스트가 아님
+a pack without models	모델이 없는 팩
+a pack without its map of cloths	천 맵이 없는 팩
+a pack without one of its tables	표 하나가 빠진 팩
+no packs	팩이 없음
+the new pack doesn't read back	새 팩을 다시 읽을 수 없음
+{file} isn't there	{file} 파일이 없음
+{file} can't be read	{file} 파일을 읽을 수 없음
+the folder can't be written to	폴더에 쓸 수 없음
+the new pack's files are gone	새 팩의 파일이 사라짐
+the old packs couldn't be moved; it is tried again at the next start	이전 팩을 옮기지 못해 다음 실행 때 다시 시도함
+{file} can't be written	{file} 파일을 쓸 수 없음
+fixed	고정
+Room for packs	팩 공간
+Put a pack (its .rpf and .ttpf) in mods/viper_custom_packs_loader/packs and start the game again.	팩(.rpf와 .ttpf)을 mods/viper_custom_packs_loader/packs에 넣고 게임을 다시 시작하세요.
+LOADED: {}	불러옴: {}

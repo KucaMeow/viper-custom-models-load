@@ -1,0 +1,36 @@
+# Custom packs loader in Simplified Chinese. English text, a tab, translation. See src/lang.rs.
+Packs merged: {done}	已合并资源包：{done}
+at next start	下次启动时
+nothing to merge	没有可合并的
+{} packs	资源包：{}
+Merge into one pack	合并成一个资源包
+Close	关闭
+Merging didn't work: {why}.	无法合并：{why}。
+NOT LOADED: {}	未加载：{}
+WHY\nThe game keeps one place for each pack with cloth or fur, however many items are in it. It made {all} at its start: 5 are its own and 1 stays free, so {room} of your packs fit. One more would stop the game.	原因\n游戏为每个带布料或毛皮的资源包保留一个位置，无论里面有多少物品。启动时创建了 {all} 个：5 个归游戏自己使用，1 个留空，因此能容纳你的 {room} 个资源包。再多一个，游戏就会停止运行。
+WHY\nEach pack brings one file of textures, and the game stops when there are more than 255 of them, its own counted in. Merged packs share one file.	原因\n每个资源包带有一个贴图文件，连同游戏自己的文件，总数超过 255 个时游戏就会停止运行。合并后的资源包共用一个文件。
+WHAT HELPS\nMake more room, or merge the packs into one, which takes one place. What you wear and your saves stay as they are.	解决办法\n增加空间，或把资源包合并成一个，合并后只占一个位置。你的穿着和存档都不会改变。
+More room needs viper_pack_slots.dll in the mods folder beside vodka.exe. It isn't there. Merging works without it.	增加空间需要在 vodka.exe 旁边的 mods 文件夹中有 viper_pack_slots.dll。现在那里没有。合并不需要它。
+Saved: room for {} packs. Start the game again.	已保存：可容纳 {} 个资源包。请重新启动游戏。
+When the game starts again, these become one pack: {}. The old files are kept in packs/merged_from.	下次启动游戏时，这些会变成一个资源包：{}。旧文件保存在 packs/merged_from。
+The mod's folder can't be written to.	无法写入 MOD 的文件夹。
+its map of cloths can't be read	无法读取它的布料表
+a pack was renamed	有资源包被重命名
+an item is in two of the packs	同一物品出现在两个资源包中
+no list of items	没有物品列表
+the list of items isn't text	物品列表不是文本
+a pack without models	资源包中没有模型
+a pack without its map of cloths	资源包缺少布料表
+a pack without one of its tables	资源包缺少一个表
+no packs	没有资源包
+the new pack doesn't read back	无法重新读取新资源包
+{file} isn't there	找不到 {file}
+{file} can't be read	无法读取 {file}
+the folder can't be written to	无法写入文件夹
+the new pack's files are gone	新资源包的文件不见了
+the old packs couldn't be moved; it is tried again at the next start	无法移动旧资源包；下次启动时会重试
+{file} can't be written	无法写入 {file}
+fixed	固定
+Room for packs	资源包空间
+Put a pack (its .rpf and .ttpf) in mods/viper_custom_packs_loader/packs and start the game again.	把资源包（.rpf 和 .ttpf）放入 mods/viper_custom_packs_loader/packs，然后重新启动游戏。
+LOADED: {}	已加载：{}

@@ -1,0 +1,36 @@
+# Custom packs loader in Japanese. English text, a tab, translation. See src/lang.rs.
+Packs merged: {done}	パックをまとめました：{done}
+at next start	次回の起動時
+nothing to merge	まとめるものなし
+{} packs	パック：{}
+Merge into one pack	1つのパックにまとめる
+Close	閉じる
+Merging didn't work: {why}.	まとめられませんでした：{why}。
+NOT LOADED: {}	読み込めませんでした：{}
+WHY\nThe game keeps one place for each pack with cloth or fur, however many items are in it. It made {all} at its start: 5 are its own and 1 stays free, so {room} of your packs fit. One more would stop the game.	理由\nゲームは、布や毛皮のあるパックごとに、中身の数に関係なく枠を1つ使います。起動時に{all}枠を作り、5枠はゲーム用、1枠は空けておくため、自作パックは{room}個まで入ります。これを超えるとゲームが止まります。
+WHY\nEach pack brings one file of textures, and the game stops when there are more than 255 of them, its own counted in. Merged packs share one file.	理由\nパックごとにテクスチャファイルが1つあり、ゲーム自身の分も含めて255個を超えるとゲームが止まります。まとめたパックは1つのファイルを共有します。
+WHAT HELPS\nMake more room, or merge the packs into one, which takes one place. What you wear and your saves stay as they are.	対処方法\n空きを増やすか、パックを1つにまとめてください。まとめると枠は1つで済みます。装着中のものとセーブはそのまま残ります。
+More room needs viper_pack_slots.dll in the mods folder beside vodka.exe. It isn't there. Merging works without it.	空きを増やすには、vodka.exeと同じ場所のmodsフォルダーにviper_pack_slots.dllが必要です。今はありません。まとめる機能はこれがなくても使えます。
+Saved: room for {} packs. Start the game again.	保存しました：パック{}個分の空き。ゲームを再起動してください。
+When the game starts again, these become one pack: {}. The old files are kept in packs/merged_from.	次にゲームを起動すると、これらが1つのパックになります：{}。古いファイルはpacks/merged_fromに残ります。
+The mod's folder can't be written to.	MODのフォルダーに書き込めません。
+its map of cloths can't be read	布マップを読み込めない
+a pack was renamed	パックの名前が変わった
+an item is in two of the packs	同じアイテムが2つのパックにある
+no list of items	アイテムの一覧がない
+the list of items isn't text	アイテムの一覧がテキストではない
+a pack without models	モデルのないパック
+a pack without its map of cloths	布マップのないパック
+a pack without one of its tables	表が1つ足りないパック
+no packs	パックがない
+the new pack doesn't read back	新しいパックを読み直せない
+{file} isn't there	{file}がない
+{file} can't be read	{file}を読み込めない
+the folder can't be written to	フォルダーに書き込めない
+the new pack's files are gone	新しいパックのファイルがなくなった
+the old packs couldn't be moved; it is tried again at the next start	古いパックを移動できなかったため、次回の起動時にやり直す
+{file} can't be written	{file}に書き込めない
+fixed	固定
+Room for packs	パックの空き
+Put a pack (its .rpf and .ttpf) in mods/viper_custom_packs_loader/packs and start the game again.	パック（.rpfと.ttpf）をmods/viper_custom_packs_loader/packsに入れて、ゲームを再起動してください。
+LOADED: {}	読み込み済み：{}

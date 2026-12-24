@@ -1,0 +1,36 @@
+# Custom packs loader in Russian. English text, a tab, translation. See src/lang.rs.
+Packs merged: {done}	Паки объединены: {done}
+at next start	при следующем запуске
+nothing to merge	нечего объединять
+{} packs	паков: {}
+Merge into one pack	Объединить в один пак
+Close	Закрыть
+Merging didn't work: {why}.	Объединить не получилось: {why}.
+NOT LOADED: {}	НЕ ЗАГРУЖЕНЫ: {}
+WHY\nThe game keeps one place for each pack with cloth or fur, however many items are in it. It made {all} at its start: 5 are its own and 1 stays free, so {room} of your packs fit. One more would stop the game.	ПОЧЕМУ\nДля каждого пака с тканью или мехом игра держит одно место, сколько бы вещей в нём ни было. При запуске она создала мест: {all}. Из них 5 её собственные и 1 остаётся свободным, поэтому ваших паков помещается {room}. Ещё один обрушил бы игру.
+WHY\nEach pack brings one file of textures, and the game stops when there are more than 255 of them, its own counted in. Merged packs share one file.	ПОЧЕМУ\nУ каждого пака один файл текстур, а игра останавливается, когда их больше 255 вместе с её собственными. У объединённых паков файл общий.
+WHAT HELPS\nMake more room, or merge the packs into one, which takes one place. What you wear and your saves stay as they are.	ЧТО ДЕЛАТЬ\nДобавьте место или объедините паки в один: он займёт одно место. Надетое и сохранения не изменятся.
+More room needs viper_pack_slots.dll in the mods folder beside vodka.exe. It isn't there. Merging works without it.	Чтобы добавить место, нужен viper_pack_slots.dll в папке mods рядом с vodka.exe. Сейчас его там нет. Объединение работает и без него.
+Saved: room for {} packs. Start the game again.	Сохранено, мест для паков: {}. Запустите игру заново.
+When the game starts again, these become one pack: {}. The old files are kept in packs/merged_from.	При следующем запуске игры эти паки станут одним: {}. Старые файлы останутся в packs/merged_from.
+The mod's folder can't be written to.	Не получилось записать в папку мода.
+its map of cloths can't be read	его карта ткани не читается
+a pack was renamed	один из паков переименован
+an item is in two of the packs	один предмет есть в двух паках
+no list of items	нет списка предметов
+the list of items isn't text	список предметов не текст
+a pack without models	в паке нет моделей
+a pack without its map of cloths	в паке нет карты ткани
+a pack without one of its tables	в паке нет одной из таблиц
+no packs	нет паков
+the new pack doesn't read back	новый пак не прочитался обратно
+{file} isn't there	нет файла {file}
+{file} can't be read	файл {file} не читается
+the folder can't be written to	не получилось записать в папку
+the new pack's files are gone	файлов нового пака больше нет
+the old packs couldn't be moved; it is tried again at the next start	старые паки не удалось переместить; при следующем запуске мод попробует снова
+{file} can't be written	не получилось записать {file}
+fixed	задано
+Room for packs	Место для паков
+Put a pack (its .rpf and .ttpf) in mods/viper_custom_packs_loader/packs and start the game again.	Положите пак (его .rpf и .ttpf) в mods/viper_custom_packs_loader/packs и запустите игру заново.
+LOADED: {}	ЗАГРУЖЕНЫ: {}

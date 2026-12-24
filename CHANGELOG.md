@@ -1,0 +1,11 @@
+# Changelog
+
+## v0.1.0
+
+First version. This was a part of Appearance Menu in development and is a mod of its own now.
+
+- Loads every pack in `mods/viper_custom_packs_loader/packs` with the game's own, before the save.
+- A save that holds an item of a pack still loads after the pack is taken away.
+- A window about room for packs with cloth or fur: more room, or merging packs into one.
+- Tells other mods what is in the packs, see [docs/API.md](docs/API.md).
+- In all 13 languages of the game.

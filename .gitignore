@@ -1,0 +1,34 @@
+# Build results and ready-made files (they belong to GitHub releases)
+target/
+release/
+*.dll
+*.pdb
+*.zip
+*.swf
+
+# Logs and temporary files
+*.log
+*.tmp
+*~
+*.swp
+__pycache__/
+
+# Editors and systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Made from the game's files, or of other projects: never part of this repository
+/tools/data/
+/tools/_work/
+/external/
+/work/
+/blender/build/

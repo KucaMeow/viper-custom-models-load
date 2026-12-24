@@ -1,0 +1,7 @@
+# What the VIper marketplace needs to know about this mod. The version is the one in Cargo.toml.
+id = "custom-packs-loader"
+dll = "viper_custom_packs_loader.dll"
+name = "Custom packs loader"
+description = "Loads packs of custom clothes, hair and body parts the way the game loads its own, so that they work as real items: saves keep them, and they get wet, bloody and dirty. It dresses nobody by itself: use it with Appearance Menu, whose Custom models page lists what is in your packs. Packs are made with the Blender add-on from this mod's repository."
+license = "GPL-3.0-or-later"
+abi = 2
